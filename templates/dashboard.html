@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f2">
+  <title>Sales & Profit Overview · Superstore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="Superstore Analytics Overview">
+        <span class="brand-mark">S</span>
+        <span><strong>Superstore</strong><small>MODEL WORKBENCH</small></span>
+      </a>
+      <div class="nav-caption">ANALYTICS</div>
+      <nav class="task-nav" aria-label="Analytics navigation">
+        <a class="nav-item nav-link active" href="{{ url_for('dashboard') }}" aria-current="page">
+          <span class="nav-index">00</span><span>Overview</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </a>
+      </nav>
+      <div class="nav-caption task-caption">PREDICTION TASKS</div>
+      <nav class="task-nav" aria-label="Model tasks">
+        {% for task in tasks %}
+        <a class="nav-item nav-link" href="{{ url_for('index', task=task.key) }}">
+          <span class="nav-index">0{{ loop.index }}</span><span>{{ task.label }}</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot"></span><span><strong>51.3K order lines</strong><small>SQLite · 2011–2014</small></span></div>
+    </aside>
+
+    <main class="main-content dashboard-main">
+      <header class="topbar">
+        <div class="breadcrumb">ANALYTICS <span>/</span> OVERVIEW</div>
+        <div class="topbar-meta"><span class="live-dot"></span> LIVE FROM SQLITE</div>
+      </header>
+
+      <section class="page-heading dashboard-heading">
+        <div>
+          <p class="eyebrow">GLOBAL SUPERSTORE · PERFORMANCE</p>
+          <h1>Sales & profit overview</h1>
+          <p class="heading-copy">Kinerja penjualan, profit, dan distribusi untuk slice data yang dipilih.</p>
+        </div>
+        <form class="period-filter" method="get" action="{{ url_for('dashboard') }}">
+          <label for="year-filter">YEAR<select id="year-filter" name="year">
+            <option value="all"{% if selected_year == 'all' %} selected{% endif %}>All years</option>
+            {% for year in years %}<option value="{{ year }}"{% if selected_year == year|string %} selected{% endif %}>{{ year }}</option>{% endfor %}
+          </select></label>
+          <label for="market-filter">MARKET<select id="market-filter" name="market">
+            <option value="all"{% if selected_market == 'all' %} selected{% endif %}>All markets</option>
+            {% for market in markets %}<option value="{{ market }}"{% if selected_market == market %} selected{% endif %}>{{ market }}</option>{% endfor %}
+          </select></label>
+          <label for="category-filter">CATEGORY<select id="category-filter" name="category">
+            <option value="all"{% if selected_category == 'all' %} selected{% endif %}>All categories</option>
+            {% for category in categories %}<option value="{{ category }}"{% if selected_category == category %} selected{% endif %}>{{ category }}</option>{% endfor %}
+          </select></label>
+          <label for="segment-filter">SEGMENT<select id="segment-filter" name="segment">
+            <option value="all"{% if selected_segment == 'all' %} selected{% endif %}>All segments</option>
+            {% for segment in segments %}<option value="{{ segment }}"{% if selected_segment == segment %} selected{% endif %}>{{ segment }}</option>{% endfor %}
+          </select></label>
+          <button type="submit" aria-label="Apply period filter">Apply</button>
+        </form>
+      </section>
+
+      <section class="kpi-grid" aria-label="Key performance indicators">
+        <article class="kpi-item kpi-sales">
+          <div class="kpi-head"><span>TOTAL SALES</span><span class="kpi-symbol">↗</span></div>
+          <strong>{{ dashboard.sales }}</strong>
+          <small>{{ dashboard.orders }} orders · {{ dashboard.customers }} customers</small>
+        </article>
+        <article class="kpi-item kpi-profit">
+          <div class="kpi-head"><span>TOTAL PROFIT</span><span class="kpi-symbol">+</span></div>
+          <strong>{{ dashboard.profit }}</strong>
+          <small>Profit margin {{ dashboard.margin }}</small>
+        </article>
+        <article class="kpi-item kpi-margin">
+          <div class="kpi-head"><span>PROFIT MARGIN</span><span class="kpi-symbol">%</span></div>
+          <strong>{{ dashboard.margin }}</strong>
+          <small>Net profit / total sales</small>
+        </article>
+        <article class="kpi-item kpi-risk">
+          <div class="kpi-head"><span>UNPROFITABLE ORDERS</span><span class="kpi-symbol">!</span></div>
+          <strong>{{ dashboard.unprofitable_orders }}</strong>
+          <small>Orders with total profit below $0</small>
+        </article>
+      </section>
+
+      <section class="insight-ribbon" aria-label="Key data signals">
+        <div class="insight-lead"><span class="insight-index">01</span><div><small>LOSS-MAKING LINES</small><strong>{{ dashboard.line_loss_share }}</strong><p>of order lines have negative profit</p></div></div>
+        <div class="insight-copy"><span class="insight-index">02</span><div><small>DISCOUNT PRESSURE</small><strong>Profit turns negative at {{ dashboard.negative_discount_band }}</strong><p>Average line profit by discount band</p></div></div>
+        <div class="insight-copy"><span class="insight-index">03</span><div><small>MARKET WATCH</small><strong>{{ dashboard.lowest_margin_market.name if dashboard.lowest_margin_market else '—' }} · {{ dashboard.lowest_margin_market.margin if dashboard.lowest_margin_market else '—' }} margin</strong><p>Lowest margin among markets in this period</p></div></div>
+      </section>
+
+      <section class="dashboard-trend" aria-labelledby="trend-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">MONTHLY PERFORMANCE</p><h2 id="trend-title">Sales & profit trend</h2></div>
+          <div class="trend-legend"><span><i class="legend-mark sales-mark"></i>Sales</span><span><i class="legend-mark profit-mark"></i>Profit</span><small>{{ dashboard.monthly|length }} months</small></div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="sales-trend" viewBox="0 0 920 280" role="img" aria-label="Monthly sales and profit chart"></svg>
+        </div>
+        <div class="chart-footnote"><span>Peak sales: <strong>{{ dashboard.peak_month }}</strong> · {{ dashboard.peak_sales }}</span><span>Profit that month: <strong>{{ dashboard.peak_profit }}</strong></span></div>
+      </section>
+
+      <section class="breakdown-grid">
+        <article class="breakdown-section">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">GEOGRAPHY</p><h2>Markets</h2></div>
+            <span class="section-unit">SALES / PROFIT</span>
+          </div>
+          <div class="rank-list">
+            {% for item in dashboard.markets %}
+            <div class="rank-item">
+              <div class="rank-line"><strong>{{ item.name }}</strong><span>{{ item.sales }}</span></div>
+              <div class="rank-track"><span style="width: {{ item.bar_width }}%"></span></div>
+              <div class="rank-meta"><span>{{ item.profit }} profit · {{ item.margin }} margin</span><span>{{ item.share|round(1) }}%</span></div>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="breakdown-section">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">MERCHANDISING</p><h2>Categories</h2></div>
+            <span class="section-unit">SALES / PROFIT</span>
+          </div>
+          <div class="rank-list">
+            {% for item in dashboard.categories %}
+            <div class="rank-item">
+              <div class="rank-line"><strong>{{ item.name }}</strong><span>{{ item.sales }}</span></div>
+              <div class="rank-track category-track"><span style="width: {{ item.bar_width }}%"></span></div>
+              <div class="rank-meta"><span>{{ item.profit }} profit · {{ item.margin }} margin</span><span>{{ item.share|round(1) }}%</span></div>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="breakdown-section segment-breakdown">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">CUSTOMER MIX</p><h2>Segments</h2></div>
+            <span class="section-unit">REVENUE</span>
+          </div>
+          <div class="rank-list">
+            {% for item in dashboard.segments %}
+            <div class="rank-item">
+              <div class="rank-line"><strong>{{ item.name }}</strong><span>{{ item.sales }}</span></div>
+              <div class="rank-track segment-track"><span style="width: {{ item.bar_width }}%"></span></div>
+              <div class="rank-meta"><span>{{ item.orders }} orders</span><span>{{ item.share|round(1) }}%</span></div>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="breakdown-section leakage-section">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">PROFIT CONTRIBUTION</p><h2>Sub-category profit</h2></div>
+            <span class="section-unit">LOSS ← 0 → PROFIT</span>
+          </div>
+          <div class="profit-rank-list">
+            {% for item in dashboard.subcategory_profit %}
+            <div class="profit-rank-row{% if item.profit_raw < 0 %} negative{% else %} positive{% endif %}">
+              <span class="profit-rank-name">{{ item.name }}</span>
+              <div class="profit-axis"><i class="profit-zero"></i><i class="profit-bar" style="left: {{ item.bar_left }}%; width: {{ item.bar_width }}%"></i></div>
+              <strong>{{ item.profit }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+      </section>
+
+      <section class="diagnostic-grid">
+        <article class="diagnostic-section discount-section">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">DISCOUNT ECONOMICS</p><h2>Discount vs average line profit</h2></div>
+            <span class="section-unit">PROFIT / LINE</span>
+          </div>
+          <div class="discount-axis"><span>Negative</span><span>Break-even</span><span>Positive</span></div>
+          <div class="discount-list">
+            {% for item in dashboard.discount_economics %}
+            <div class="discount-row{% if item.avg_profit_raw < 0 %} negative{% endif %}">
+              <strong>{{ item.band }}</strong>
+              <div class="discount-track"><i class="discount-zero"></i><i class="discount-bar" style="left: {% if item.avg_profit_raw < 0 %}{{ 50 - item.bar_width / 2 }}{% else %}50{% endif %}%; width: {{ item.bar_width / 2 }}%"></i></div>
+              <span>{{ item.avg_profit }}</span>
+              <small>{{ item.lines }} lines · {{ item.loss_share|round(1) }}% loss</small>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="diagnostic-section operations-section">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">FULFILLMENT</p><h2>Shipping signals</h2></div>
+            <span class="section-unit">ORDERS</span>
+          </div>
+          <div class="operations-metrics">
+            <div><small>AVG. SHIP TIME</small><strong>{{ dashboard.shipping_average_days }}<em>days</em></strong></div>
+            <div><small>SAME / NEXT DAY</small><strong>{{ dashboard.same_next_day_share }}</strong></div>
+          </div>
+          <div class="shipping-list">
+            {% for item in dashboard.shipping_modes %}
+            <div class="shipping-row"><span>{{ item.name }}</span><div class="shipping-track"><i style="width: {{ item.bar_width }}%"></i></div><strong>{{ item.sales }}</strong></div>
+            {% endfor %}
+          </div>
+          <div class="category-callout"><span class="callout-mark">↗</span><p><strong>{{ dashboard.top_category.name if dashboard.top_category else '—' }}</strong> leads sales; <strong>{{ dashboard.most_profitable_category.name if dashboard.most_profitable_category else '—' }}</strong> has the strongest category margin.</p></div>
+        </article>
+      </section>
+
+      <section class="model-insights-section">
+        <div class="section-heading model-section-heading">
+          <div><p class="eyebrow">MODELLING RESULTS</p><h2>Six task benchmarks</h2></div>
+          <span class="section-unit">NOTEBOOK HOLDOUT / VALIDATION</span>
+        </div>
+        <div class="benchmark-grid">
+          {% for item in model_insights.benchmarks %}
+          <article class="benchmark-item benchmark-{{ item.tone }}">
+            <div class="benchmark-top"><span>{{ item.task }}</span><i></i></div>
+            <strong>{{ item.metric }}</strong>
+            <p>{{ item.detail }}</p>
+            <small>{{ item.model }}</small>
+          </article>
+          {% endfor %}
+        </div>
+        <p class="model-footnote">Benchmark model adalah hasil evaluasi notebook dan tidak berubah oleh filter transaksi di atas.</p>
+      </section>
+
+      <section class="model-detail-grid">
+        <article class="model-detail-section">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">CUSTOMER SEGMENTATION</p><h2>RFM cluster contribution</h2></div>
+            <span class="section-unit">FULL PERIOD</span>
+          </div>
+          <div class="cluster-list">
+            {% for item in model_insights.rfm_clusters %}
+            <div class="cluster-row">
+              <div class="cluster-label"><strong>{{ item.name }}</strong><span>{{ item.customers }} customers · {{ item.customer_share|round(1) }}%</span></div>
+              <div class="cluster-revenue"><strong>{{ item.revenue }}</strong><span>{{ item.revenue_share|round(1) }}%</span></div>
+              <div class="cluster-track"><i style="width: {{ item.revenue_share }}%"></i></div>
+              <small>{{ item.avg_frequency }} orders/customer · last order {{ item.avg_recency }} ago</small>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="cluster-footnote">K-Means k=4 · silhouette {{ model_insights.rfm_silhouette }} · segments use full-period RFM features.</div>
+        </article>
+
+        <article class="model-detail-section churn-detail">
+          <div class="section-heading section-heading-small">
+            <div><p class="eyebrow">CHURN COHORT</p><h2>Churn rate by market</h2></div>
+            <span class="section-unit">2011–13 → 2014</span>
+          </div>
+          <div class="churn-market-list">
+            {% for item in model_insights.churn_markets %}
+            <div class="churn-market-row">
+              <strong>{{ item.name }}</strong>
+              <div class="churn-track"><i style="width: {{ item.rate }}%"></i></div>
+              <b>{{ item.rate|round(1) }}%</b>
+              <small>{{ item.customers }} customers</small>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="cluster-footnote">Rates are cohort outcomes, not predictions from the churn classifier.</div>
+        </article>
+      </section>
+
+      <footer class="page-footer"><span>GLOBAL SUPERSTORE ANALYTICS</span><span>51,290 ORDER LINES <i class="status-dot"></i></span></footer>
+    </main>
+  </div>
+  <script id="monthly-data" type="application/json">{{ dashboard.monthly|tojson }}</script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</body>
+</html>
