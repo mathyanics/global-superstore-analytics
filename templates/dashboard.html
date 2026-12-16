@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,9 @@
       <nav class="task-nav" aria-label="Analytics navigation">
         <a class="nav-item nav-link active" href="{{ url_for('dashboard') }}" aria-current="page">
           <span class="nav-index">00</span><span>Overview</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="nav-item nav-link" href="#advanced-analytics">
+          <span class="nav-index">ADV</span><span>Deep Analytics</span><span class="nav-arrow" aria-hidden="true">›</span>
         </a>
       </nav>
       <div class="nav-caption task-caption">PREDICTION TASKS</div>
@@ -44,7 +47,7 @@
         <div>
           <p class="eyebrow">GLOBAL SUPERSTORE · PERFORMANCE</p>
           <h1>Sales & profit overview</h1>
-          <p class="heading-copy">Kinerja penjualan, profit, dan distribusi untuk slice data yang dipilih.</p>
+          <p class="heading-copy">Sales, profit, and distribution performance for the selected data slice.</p>
         </div>
         <form class="period-filter" method="get" action="{{ url_for('dashboard') }}">
           <label for="year-filter">YEAR<select id="year-filter" name="year">
@@ -98,8 +101,21 @@
 
       <section class="dashboard-trend" aria-labelledby="trend-title">
         <div class="section-heading">
-          <div><p class="eyebrow">MONTHLY PERFORMANCE</p><h2 id="trend-title">Sales & profit trend</h2></div>
-          <div class="trend-legend"><span><i class="legend-mark sales-mark"></i>Sales</span><span><i class="legend-mark profit-mark"></i>Profit</span><small>{{ dashboard.monthly|length }} months</small></div>
+          <div><p class="eyebrow">MONTHLY PERFORMANCE & FORECAST</p><h2 id="trend-title">Sales & profit trend</h2></div>
+          <div class="trend-controls">
+            <div class="chart-mode-pills" role="tablist" aria-label="Chart view mode">
+              <button type="button" class="mode-pill active" data-mode="sales_profit">Sales & Profit</button>
+              <button type="button" class="mode-pill" data-mode="cum_profit">Cumulative Profit</button>
+              {% if dashboard.forecast_series %}
+              <button type="button" class="mode-pill" data-mode="forecast">SARIMA 6M Forecast</button>
+              {% endif %}
+            </div>
+            <div class="trend-legend">
+              <span class="legend-item legend-sales"><i class="legend-mark sales-mark"></i>Sales</span>
+              <span class="legend-item legend-profit"><i class="legend-mark profit-mark"></i>Profit</span>
+              <small>{{ dashboard.monthly|length }} months</small>
+            </div>
+          </div>
         </div>
         <div class="chart-wrap">
           <svg id="sales-trend" viewBox="0 0 920 280" role="img" aria-label="Monthly sales and profit chart"></svg>
@@ -110,8 +126,8 @@
       <section class="breakdown-grid">
         <article class="breakdown-section">
           <div class="section-heading section-heading-small">
-            <div><p class="eyebrow">GEOGRAPHY</p><h2>Markets</h2></div>
-            <span class="section-unit">SALES / PROFIT</span>
+            <div><p class="eyebrow">GEOGRAPHY</p><h2>Top 5 markets</h2></div>
+            <span class="section-unit">TOP 5 / {{ dashboard.market_count }} · SALES</span>
           </div>
           <div class="rank-list">
             {% for item in dashboard.markets %}
@@ -158,8 +174,8 @@
 
         <article class="breakdown-section leakage-section">
           <div class="section-heading section-heading-small">
-            <div><p class="eyebrow">PROFIT CONTRIBUTION</p><h2>Sub-category profit</h2></div>
-            <span class="section-unit">LOSS ← 0 → PROFIT</span>
+            <div><p class="eyebrow">PROFIT CONTRIBUTION</p><h2>Five weakest subcategories</h2></div>
+            <span class="section-unit">BOTTOM 5 / {{ dashboard.subcategory_count }} · LOSS ← 0</span>
           </div>
           <div class="profit-rank-list">
             {% for item in dashboard.subcategory_profit %}
@@ -177,7 +193,7 @@
         <article class="diagnostic-section discount-section">
           <div class="section-heading section-heading-small">
             <div><p class="eyebrow">DISCOUNT ECONOMICS</p><h2>Discount vs average line profit</h2></div>
-            <span class="section-unit">PROFIT / LINE</span>
+            <span class="section-unit">TOP 5 / {{ dashboard.discount_band_count }} · LINE VOLUME</span>
           </div>
           <div class="discount-axis"><span>Negative</span><span>Break-even</span><span>Positive</span></div>
           <div class="discount-list">
@@ -210,6 +226,311 @@
         </article>
       </section>
 
+      <!-- ADVANCED ANALYTICS & DEEP INTELLIGENCE COCKPIT -->
+      <section id="advanced-analytics" class="adv-analytics-cockpit" aria-labelledby="adv-title">
+        <div class="adv-header">
+          <div>
+            <span class="adv-badge">ADVANCED ANALYTICS COCKPIT</span>
+            <h2 id="adv-title">Deep Business Intelligence & Optimization Frontier</h2>
+            <p class="heading-copy">Multidimensional analysis: Pareto concentration, discount elasticity curve, global leakage map, cohort retention, and logistics efficiency.</p>
+          </div>
+          <div class="adv-summary-pill">
+            <span>TOTAL MARGIN BLEED AT >20% DISCOUNT</span>
+            <strong>{{ dashboard.discount_deep.total_bleed }}</strong>
+          </div>
+        </div>
+
+        <!-- 1. PARETO (80/20) & CONCENTRATION -->
+        <article class="adv-panel pareto-panel">
+          <div class="section-heading section-heading-small">
+            <div>
+              <p class="eyebrow">PARETO PRINCIPLE (80/20)</p>
+              <h2>Customer & Product Concentration Dynamics</h2>
+            </div>
+            <span class="section-unit">LORENZ CURVE & VALUE DISTRIBUTION</span>
+          </div>
+
+          <div class="pareto-grid">
+            <div class="pareto-metrics">
+              <div class="adv-kpi-card highlight-card">
+                <span class="kpi-label">TOP 20% CUSTOMERS</span>
+                <strong class="kpi-val">{{ dashboard.pareto.customer_profit_20 }}</strong>
+                <p>Generates <strong>{{ dashboard.pareto.customer_profit_20 }}</strong> of total profit and <strong>{{ dashboard.pareto.customer_sales_20 }}</strong> of total revenue.</p>
+                <small class="kpi-tag">PARETO CONFIRMED</small>
+              </div>
+              <div class="adv-kpi-card">
+                <span class="kpi-label">TOP 10% CUSTOMERS</span>
+                <strong class="kpi-val">{{ dashboard.pareto.customer_profit_10 }}</strong>
+                <p>Extreme concentration: 1 in 10 customers accounts for the majority of net profit.</p>
+              </div>
+              <div class="adv-kpi-card">
+                <span class="kpi-label">TOP 10% PRODUCTS</span>
+                <strong class="kpi-val">{{ dashboard.pareto.product_sales_10 }}</strong>
+                <p>Sales catalog is dominated by the top 10% best-selling SKUs.</p>
+              </div>
+              <div class="adv-kpi-card risk-card">
+                <span class="kpi-label">UNPROFITABLE SKUs</span>
+                <strong class="kpi-val text-risk">{{ dashboard.pareto.product_unprofitable }}</strong>
+                <p>Product catalog items generating a net loss per unit sold.</p>
+                <small class="kpi-tag tag-risk">VALUE DESTROYERS</small>
+              </div>
+            </div>
+
+            <div class="pareto-chart-wrap">
+              <div class="pareto-chart-head">
+                <strong>Lorenz Concentration Curve</strong>
+                <div class="lorenz-legend">
+                  <span><i class="lorenz-line-mark"></i>Profit Lorenz</span>
+                  <span><i class="equality-line-mark"></i>Equality Line</span>
+                </div>
+              </div>
+              <svg id="lorenz-chart" viewBox="0 0 480 260" role="img" aria-label="Lorenz curve of customer profit concentration"></svg>
+              <div class="lorenz-footer">
+                <span>0% Customers</span>
+                <span>Inflection: <strong>20% Cust → {{ dashboard.pareto.customer_profit_20 }} Profit</strong></span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. DISCOUNT ELASTICITY & MARGIN BLEED -->
+        <article class="adv-panel discount-bleed-panel">
+          <div class="section-heading section-heading-small">
+            <div>
+              <p class="eyebrow">PRICING & MARGIN ELASTICITY</p>
+              <h2>Discount Sensitivity & Margin Bleed Frontier</h2>
+            </div>
+            <span class="section-unit">TIPPING POINT: {{ dashboard.discount_deep.tipping_point }}</span>
+          </div>
+
+          <div class="bleed-callout">
+            <span class="bleed-icon">⚠️</span>
+            <div>
+              <strong>Critical Tipping Point: Discounts Above 20% Destroy Profitability</strong>
+              <p>At 0–10% discounts, orders maintain healthy 17–25% margins with a 0–19% loss rate. Once discounts exceed <strong>20%</strong>, loss probability surges to <strong>62%–100%</strong> with cumulative losses reaching <strong>{{ dashboard.discount_deep.total_bleed }}</strong>.</p>
+            </div>
+          </div>
+
+          <div class="adv-table-wrap">
+            <table class="adv-table">
+              <thead>
+                <tr>
+                  <th>DISCOUNT BRACKET</th>
+                  <th>ORDER LINES</th>
+                  <th>TOTAL SALES</th>
+                  <th>TOTAL PROFIT</th>
+                  <th>MARGIN %</th>
+                  <th>LOSS LINE RATE</th>
+                  <th>RISK STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in dashboard.discount_deep.spectrum %}
+                <tr class="{% if row.margin_raw < 0 %}tr-danger{% elif row.loss_pct > 20 %}tr-warn{% else %}tr-safe{% endif %}">
+                  <td><strong>{{ row.bracket }}</strong></td>
+                  <td>{{ row.lines }}</td>
+                  <td>{{ row.sales }}</td>
+                  <td class="{% if row.margin_raw < 0 %}text-risk{% else %}text-safe{% endif %}"><strong>{{ row.profit }}</strong></td>
+                  <td><span class="adv-pill {% if row.margin_raw < 0 %}pill-danger{% else %}pill-safe{% endif %}">{{ row.margin }}</span></td>
+                  <td>
+                    <div class="table-loss-bar">
+                      <div class="loss-bar-fill" style="width: {{ row.loss_pct }}%"></div>
+                      <span>{{ row.loss_pct }}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    {% if row.margin_raw < -50 %}
+                    <span class="status-badge badge-severe">EXTREME BLEED</span>
+                    {% elif row.margin_raw < 0 %}
+                    <span class="status-badge badge-loss">PROFIT DRAIN</span>
+                    {% elif row.bracket == '11-20%' %}
+                    <span class="status-badge badge-limit">SAFE CEILING</span>
+                    {% else %}
+                    <span class="status-badge badge-good">PROFITABLE</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 3. GEOSPATIAL PROFITABILITY MATRIX -->
+        <div class="adv-split-grid">
+          <article class="adv-panel geo-champions-panel">
+            <div class="section-heading section-heading-small">
+              <div>
+                <p class="eyebrow">GLOBAL POWERHOUSES</p>
+                <h2>Top 5 Profit Champions</h2>
+              </div>
+              <span class="section-unit">DISCIPLINED PRICING</span>
+            </div>
+            <div class="geo-card-list">
+              {% for item in dashboard.geo_matrix.champions %}
+              <div class="geo-card geo-champion-card">
+                <div class="geo-card-top">
+                  <div>
+                    <strong>{{ item.country }}</strong>
+                    <span class="geo-market-tag">{{ item.market }}</span>
+                  </div>
+                  <strong class="text-safe">{{ item.profit }}</strong>
+                </div>
+                <div class="geo-card-metrics">
+                  <span>Sales: <strong>{{ item.sales }}</strong></span>
+                  <span>Margin: <strong class="text-safe">{{ item.margin }}</strong></span>
+                  <span>Avg Disc: <strong>{{ item.discount }}</strong></span>
+                  <span>Loss Rate: <strong>{{ item.loss_rate }}</strong></span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </article>
+
+          <article class="adv-panel geo-drains-panel">
+            <div class="section-heading section-heading-small">
+              <div>
+                <p class="eyebrow">CHRONIC LOSS CENTERS</p>
+                <h2>Top 5 Profit Drains</h2>
+              </div>
+              <span class="section-unit">DISCOUNT TRAPS</span>
+            </div>
+            <div class="geo-card-list">
+              {% for item in dashboard.geo_matrix.drains %}
+              <div class="geo-card geo-drain-card">
+                <div class="geo-card-top">
+                  <div>
+                    <strong>{{ item.country }}</strong>
+                    <span class="geo-market-tag tag-drain">{{ item.market }}</span>
+                  </div>
+                  <strong class="text-risk">{{ item.profit }}</strong>
+                </div>
+                <div class="geo-card-metrics">
+                  <span>Sales: <strong>{{ item.sales }}</strong></span>
+                  <span>Margin: <strong class="text-risk">{{ item.margin }}</strong></span>
+                  <span>Avg Disc: <strong class="text-risk">{{ item.discount }}</strong></span>
+                  <span>Loss Rate: <strong class="text-risk">{{ item.loss_rate }}</strong></span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </article>
+        </div>
+
+        <!-- 4. COHORT RETENTION & PRIORITY LOGISTICS -->
+        <div class="adv-split-grid">
+          <article class="adv-panel cohort-panel">
+            <div class="section-heading section-heading-small">
+              <div>
+                <p class="eyebrow">CUSTOMER RETENTION</p>
+                <h2>Annual Cohort Survival Dynamics</h2>
+              </div>
+              <span class="section-unit">ACTIVITY % ACROSS YEARS</span>
+            </div>
+            <div class="adv-table-wrap">
+              <table class="adv-table cohort-table">
+                <thead>
+                  <tr>
+                    <th>ACQUISITION</th>
+                    <th>SIZE</th>
+                    <th>2011</th>
+                    <th>2012</th>
+                    <th>2013</th>
+                    <th>2014</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in dashboard.cohort_matrix %}
+                  <tr>
+                    <td><strong>{{ c.cohort }}</strong></td>
+                    <td>{{ c.base }}</td>
+                    <td class="{% if c.rate_2011 > 0 %}cell-heat-{{ (c.rate_2011 / 25)|int }}{% endif %}">{{ c.y_2011 }}</td>
+                    <td class="{% if c.rate_2012 > 0 %}cell-heat-{{ (c.rate_2012 / 25)|int }}{% endif %}">{{ c.y_2012 }}</td>
+                    <td class="{% if c.rate_2013 > 0 %}cell-heat-{{ (c.rate_2013 / 25)|int }}{% endif %}">{{ c.y_2013 }}</td>
+                    <td class="{% if c.rate_2014 > 0 %}cell-heat-{{ (c.rate_2014 / 25)|int }}{% endif %}">{{ c.y_2014 }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <p class="adv-footnote">The 2011 cohort demonstrates strong customer durability with 82.6% repeat activity in Year 4.</p>
+          </article>
+
+          <article class="adv-panel priority-panel">
+            <div class="section-heading section-heading-small">
+              <div>
+                <p class="eyebrow">FULFILLMENT SPEED & MARGIN</p>
+                <h2>Order Priority Logistics Efficiency</h2>
+              </div>
+              <span class="section-unit">SPEED VS COST VS MARGIN</span>
+            </div>
+            <div class="priority-list">
+              {% for p in dashboard.priority_matrix %}
+              <div class="priority-item">
+                <div class="priority-head">
+                  <span class="prio-tag prio-{{ p.priority|lower }}">{{ p.priority }}</span>
+                  <strong>{{ p.margin }} margin</strong>
+                </div>
+                <div class="priority-body">
+                  <div><small>LEAD TIME</small><span>{{ p.ship_days }}</span></div>
+                  <div><small>AVG SHIP COST</small><span>{{ p.avg_cost }}</span></div>
+                  <div><small>TOTAL SALES</small><span>{{ p.sales }}</span></div>
+                  <div><small>TOTAL PROFIT</small><span>{{ p.profit }}</span></div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <p class="adv-footnote">'Critical' orders are delivered in 1.8 days on average with the highest margin (12.6%), proving the effectiveness of premium pricing.</p>
+          </article>
+        </div>
+
+        <!-- 5. PRESCRIPTIVE STRATEGIC DIRECTIVES -->
+        <article class="adv-panel directives-panel">
+          <div class="section-heading section-heading-small">
+            <div>
+              <p class="eyebrow">PRESCRIPTIVE INTELLIGENCE</p>
+              <h2>Executive Actionable Directives</h2>
+            </div>
+            <span class="section-unit">DATA-DRIVEN POLICY</span>
+          </div>
+
+          <div class="directives-grid">
+            <div class="directive-card">
+              <div class="directive-num">01</div>
+              <div class="directive-content">
+                <strong>Enforce Hard 20% Discount Ceiling</strong>
+                <p>Add automated POS/CRM validation to block discounts above 20%. Potential margin recovery reaches <strong>{{ dashboard.discount_deep.total_bleed }}</strong> currently lost on deep-discount transactions.</p>
+              </div>
+            </div>
+
+            <div class="directive-card">
+              <div class="directive-num">02</div>
+              <div class="directive-content">
+                <strong>Restructure Deficit Markets (Turkey, Nigeria, Netherlands)</strong>
+                <p>Stop freight subsidies and 40–70% promotional discounts in deficit countries. Apply localized cost-plus shipping or shift focus to higher value-added subcategories.</p>
+              </div>
+            </div>
+
+            <div class="directive-card">
+              <div class="directive-num">03</div>
+              <div class="directive-content">
+                <strong>Re-evaluate Furniture & Tables Unit Economics</strong>
+                <p>The Tables subcategory has a cumulative deficit of -$64K (57.6% of lines lose money). Renegotiate volumetric logistics contracts or apply shipping surcharges for heavy items.</p>
+              </div>
+            </div>
+
+            <div class="directive-card">
+              <div class="directive-num">04</div>
+              <div class="directive-content">
+                <strong>Key Account VIP Protection Tier</strong>
+                <p>20% of customers generate <strong>{{ dashboard.pareto.customer_profit_20 }}</strong> of company profit. Establish a dedicated account executive team for Champions & Loyal Customers to prevent churn.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
       <section class="model-insights-section">
         <div class="section-heading model-section-heading">
           <div><p class="eyebrow">MODELLING RESULTS</p><h2>Six task benchmarks</h2></div>
@@ -225,7 +546,7 @@
           </article>
           {% endfor %}
         </div>
-        <p class="model-footnote">Benchmark model adalah hasil evaluasi notebook dan tidak berubah oleh filter transaksi di atas.</p>
+        <p class="model-footnote">Model benchmarks reflect notebook evaluation results and do not change with the transaction filters above.</p>
       </section>
 
       <section class="model-detail-grid">
@@ -249,8 +570,8 @@
 
         <article class="model-detail-section churn-detail">
           <div class="section-heading section-heading-small">
-            <div><p class="eyebrow">CHURN COHORT</p><h2>Churn rate by market</h2></div>
-            <span class="section-unit">2011–13 → 2014</span>
+            <div><p class="eyebrow">CHURN COHORT</p><h2>Top 5 churn rates by market</h2></div>
+            <span class="section-unit">5 OF 7 · 2011–13 → 2014</span>
           </div>
           <div class="churn-market-list">
             {% for item in model_insights.churn_markets %}
@@ -270,6 +591,8 @@
     </main>
   </div>
   <script id="monthly-data" type="application/json">{{ dashboard.monthly|tojson }}</script>
+  <script id="forecast-data" type="application/json">{{ dashboard.forecast_series|tojson }}</script>
+  <script id="lorenz-data" type="application/json">{{ dashboard.pareto.lorenz_curve|tojson }}</script>
   <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
 </body>
 </html>

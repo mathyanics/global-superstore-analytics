@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,11 +37,11 @@
         <div class="topbar-meta"><span class="live-dot"></span> MODEL ARTIFACTS LOADED</div>
       </header>
       <section class="page-heading">
-        <div><p class="eyebrow">GLOBAL SUPERSTORE · DECISION SUPPORT</p><h1>Model workbench</h1><p class="heading-copy">Jalankan prediksi dari model terbaik yang sudah dilatih.</p></div>
+        <div><p class="eyebrow">GLOBAL SUPERSTORE · DECISION SUPPORT</p><h1>Model workbench</h1><p class="heading-copy">Run predictions using the best trained models.</p></div>
         <div class="period-chip"><span class="period-label">DATA PERIOD</span><strong>2011 — 2014</strong></div>
       </section>
 
-      {% if error %}<div class="notice notice-error" role="alert"><strong>Input belum valid</strong><span>{{ error }}</span></div>{% endif %}
+      {% if error %}<div class="notice notice-error" role="alert"><strong>Invalid input</strong><span>{{ error }}</span></div>{% endif %}
 
       {% for task in tasks %}
       <section class="task-view{% if active_task != task.key %} is-hidden{% endif %}" id="task-{{ task.key }}" data-view="{{ task.key }}">
@@ -55,34 +55,34 @@
           <form class="work-form" method="post" action="{{ url_for('predict', task=task.key) }}">
             <div class="form-section-title"><span>01</span> Order profile</div>
             <div class="field-grid">
-              <label>Jumlah baris<input name="n_items" type="number" min="1" max="1000" value="{{ form_values.get('n_items', 2) }}" required></label>
-              <label>Produk unik<input name="n_products" type="number" min="1" max="1000" value="{{ form_values.get('n_products', 2) }}" required></label>
+              <label>Line items<input name="n_items" type="number" min="1" max="1000" value="{{ form_values.get('n_items', 2) }}" required></label>
+              <label>Unique products<input name="n_products" type="number" min="1" max="1000" value="{{ form_values.get('n_products', 2) }}" required></label>
               <label>Total quantity<input name="total_qty" type="number" min="1" max="10000" value="{{ form_values.get('total_qty', 4) }}" required></label>
               <label>Segment<select name="segment">{% for value in options.segments %}<option value="{{ value }}"{% if form_values.get('segment', 'Consumer') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
               <label>Market<select name="market">{% for value in options.markets %}<option value="{{ value }}"{% if form_values.get('market', 'US') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-              <label>Prioritas<select name="order_priority">{% for value in options.priorities %}<option value="{{ value }}"{% if form_values.get('order_priority', 'Medium') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+              <label>Priority<select name="order_priority">{% for value in options.priorities %}<option value="{{ value }}"{% if form_values.get('order_priority', 'Medium') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
               <label>Ship mode<select name="ship_mode">{% for value in options.ship_modes %}<option value="{{ value }}"{% if form_values.get('ship_mode', 'Standard Class') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-              <label>Kategori utama<select name="top_category">{% for value in options.categories %}<option value="{{ value }}"{% if form_values.get('top_category', 'Office Supplies') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-              <label>Subkategori utama<select name="top_sub_cat">{% for value in options.sub_categories %}<option value="{{ value }}"{% if form_values.get('top_sub_cat', 'Paper') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+              <label>Top category<select name="top_category">{% for value in options.categories %}<option value="{{ value }}"{% if form_values.get('top_category', 'Office Supplies') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+              <label>Top sub-category<select name="top_sub_cat">{% for value in options.sub_categories %}<option value="{{ value }}"{% if form_values.get('top_sub_cat', 'Paper') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
             </div>
-            <div class="form-section-title section-spaced"><span>02</span> Nilai & waktu</div>
+            <div class="form-section-title section-spaced"><span>02</span> Values &amp; timing</div>
             <div class="field-grid">
               <label>Total sales ($)<input name="total_sales" type="number" min="0" step="0.01" value="{{ form_values.get('total_sales', 500) }}" required></label>
-              <label>Biaya kirim ($)<input name="total_shipping" type="number" min="0" step="0.01" value="{{ form_values.get('total_shipping', 40) }}" required></label>
-              <label>Rata-rata diskon<input name="avg_discount" type="number" min="0" max="0.85" step="0.01" value="{{ form_values.get('avg_discount', 0.1) }}" required></label>
-              <label>Diskon maksimum<input name="max_discount" type="number" min="0" max="0.85" step="0.01" value="{{ form_values.get('max_discount', 0.1) }}" required></label>
-              <label>Hari pengiriman<input name="ship_days" type="number" min="0" max="365" value="{{ form_values.get('ship_days', 4) }}" required></label>
-              <label>Nilai rata-rata/baris ($)<input name="avg_line_value" type="number" min="0" step="0.01" value="{{ form_values.get('avg_line_value', 250) }}" required></label>
-              <label>Bulan order<input name="order_month" type="number" min="1" max="12" value="{{ form_values.get('order_month', 6) }}" required></label>
-              <label>Kuartal order<input name="order_quarter" type="number" min="1" max="4" value="{{ form_values.get('order_quarter', 2) }}" required></label>
-              <label>Tahun order<input name="order_year" type="number" min="2011" max="2035" value="{{ form_values.get('order_year', 2014) }}" required></label>
+              <label>Shipping cost ($)<input name="total_shipping" type="number" min="0" step="0.01" value="{{ form_values.get('total_shipping', 40) }}" required></label>
+              <label>Average discount<input name="avg_discount" type="number" min="0" max="0.85" step="0.01" value="{{ form_values.get('avg_discount', 0.1) }}" required></label>
+              <label>Max discount<input name="max_discount" type="number" min="0" max="0.85" step="0.01" value="{{ form_values.get('max_discount', 0.1) }}" required></label>
+              <label>Shipping days<input name="ship_days" type="number" min="0" max="365" value="{{ form_values.get('ship_days', 4) }}" required></label>
+              <label>Avg line value ($)<input name="avg_line_value" type="number" min="0" step="0.01" value="{{ form_values.get('avg_line_value', 250) }}" required></label>
+              <label>Order month<input name="order_month" type="number" min="1" max="12" value="{{ form_values.get('order_month', 6) }}" required></label>
+              <label>Order quarter<input name="order_quarter" type="number" min="1" max="4" value="{{ form_values.get('order_quarter', 2) }}" required></label>
+              <label>Order year<input name="order_year" type="number" min="2011" max="2035" value="{{ form_values.get('order_year', 2014) }}" required></label>
             </div>
-            <button class="submit-button" type="submit">{% if task.key == 'profitability' %}Prediksi profitabilitas{% else %}Estimasi profit{% endif %}<span aria-hidden="true">→</span></button>
+            <button class="submit-button" type="submit">{% if task.key == 'profitability' %}Predict profitability{% else %}Estimate profit{% endif %}<span aria-hidden="true">→</span></button>
           </form>
           <aside class="result-column">
             {% if result and active_task == task.key %}
-            <div class="result-panel result-{{ result.tone }}"><p class="eyebrow">HASIL PREDIKSI</p><h3>{{ result.title }}</h3><div class="result-value">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p>{% if result.kind == 'classification' %}<div class="result-track"><span style="width: {{ result.value }}"></span></div>{% endif %}<div class="result-model">{{ task.model }} <span>·</span> Superstore</div></div>
-            {% else %}<div class="empty-result"><div class="empty-mark">↗</div><p class="eyebrow">OUTPUT</p><h3>Hasil akan tampil di sini</h3><p>Lengkapi profil order dan jalankan model.</p></div>{% endif %}
+            <div class="result-panel result-{{ result.tone }}"><p class="eyebrow">PREDICTION RESULT</p><h3>{{ result.title }}</h3><div class="result-value">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p>{% if result.kind == 'classification' %}<div class="result-track"><span style="width: {{ result.value }}"></span></div>{% endif %}<div class="result-model">{{ task.model }} <span>·</span> Superstore</div></div>
+            {% else %}<div class="empty-result"><div class="empty-mark">↗</div><p class="eyebrow">OUTPUT</p><h3>Results will appear here</h3><p>Complete the order profile and run the model.</p></div>{% endif %}
             <div class="metric-strip"><div><span>TRAINING SET</span><strong>25.7K orders</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div>
           </aside>
         </div>
@@ -92,18 +92,18 @@
           <form class="work-form" method="post" action="{{ url_for('predict', task=task.key) }}">
             <div class="form-section-title"><span>01</span> Customer history</div>
             <div class="field-grid">
-              <label>Recency (hari)<input name="recency" type="number" min="0" value="{{ form_values.get('recency', 120) }}" required></label>
-              <label>Frequency / jumlah order<input name="frequency" type="number" min="1" value="{{ form_values.get('frequency', 5) }}" required></label>
-              <label>Total sales customer ($)<input name="monetary" type="number" min="0" step="0.01" value="{{ form_values.get('monetary', 2500) }}" required></label>
-              <label>Rata-rata diskon<input name="avg_discount" type="number" min="0" max="0.85" step="0.01" value="{{ form_values.get('avg_discount', 0.1) }}" required></label>
-              <label>Produk unik<input name="n_products" type="number" min="1" value="{{ form_values.get('n_products', 7) }}" required></label>
+              <label>Recency (days)<input name="recency" type="number" min="0" value="{{ form_values.get('recency', 120) }}" required></label>
+              <label>Frequency / order count<input name="frequency" type="number" min="1" value="{{ form_values.get('frequency', 5) }}" required></label>
+              <label>Customer total sales ($)<input name="monetary" type="number" min="0" step="0.01" value="{{ form_values.get('monetary', 2500) }}" required></label>
+              <label>Average discount<input name="avg_discount" type="number" min="0" max="0.85" step="0.01" value="{{ form_values.get('avg_discount', 0.1) }}" required></label>
+              <label>Unique products<input name="n_products" type="number" min="1" value="{{ form_values.get('n_products', 7) }}" required></label>
               <label>Segment<select name="segment">{% for value in options.segments %}<option value="{{ value }}"{% if form_values.get('segment', 'Consumer') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
               <label>Market<select name="market">{% for value in options.markets %}<option value="{{ value }}"{% if form_values.get('market', 'US') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
-              <label>Kategori utama<select name="top_category">{% for value in options.categories %}<option value="{{ value }}"{% if form_values.get('top_category', 'Office Supplies') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+              <label>Top category<select name="top_category">{% for value in options.categories %}<option value="{{ value }}"{% if form_values.get('top_category', 'Office Supplies') == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
             </div>
-            <button class="submit-button" type="submit">Hitung risiko churn <span aria-hidden="true">→</span></button>
+            <button class="submit-button" type="submit">Calculate churn risk <span aria-hidden="true">→</span></button>
           </form>
-          <aside class="result-column">{% if result and active_task == task.key %}<div class="result-panel result-{{ result.tone }}"><p class="eyebrow">HASIL PREDIKSI</p><h3>{{ result.title }}</h3><div class="result-value">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> Superstore</div></div>{% else %}<div class="empty-result"><div class="empty-mark">◎</div><p class="eyebrow">OUTPUT</p><h3>Skor churn customer</h3><p>Masukkan ringkasan aktivitas customer.</p></div>{% endif %}<div class="metric-strip"><div><span>TRAINING SET</span><strong>4.6K customers</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div></aside>
+          <aside class="result-column">{% if result and active_task == task.key %}<div class="result-panel result-{{ result.tone }}"><p class="eyebrow">PREDICTION RESULT</p><h3>{{ result.title }}</h3><div class="result-value">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> Superstore</div></div>{% else %}<div class="empty-result"><div class="empty-mark">◎</div><p class="eyebrow">OUTPUT</p><h3>Customer churn score</h3><p>Enter the customer activity summary.</p></div>{% endif %}<div class="metric-strip"><div><span>TRAINING SET</span><strong>4.6K customers</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div></aside>
         </div>
 
         {% elif task.key == 'rfm' %}
@@ -111,13 +111,13 @@
           <form class="work-form" method="post" action="{{ url_for('predict', task=task.key) }}">
             <div class="form-section-title"><span>01</span> RFM values</div>
             <div class="field-grid single-grid">
-              <label>Recency · hari sejak order terakhir<input name="recency" type="number" min="0" value="{{ form_values.get('recency', 60) }}" required></label>
-              <label>Frequency · jumlah order<input name="frequency" type="number" min="1" value="{{ form_values.get('frequency', 6) }}" required></label>
+              <label>Recency · days since last order<input name="recency" type="number" min="0" value="{{ form_values.get('recency', 60) }}" required></label>
+              <label>Frequency · order count<input name="frequency" type="number" min="1" value="{{ form_values.get('frequency', 6) }}" required></label>
               <label>Monetary · total sales ($)<input name="monetary" type="number" min="0" step="0.01" value="{{ form_values.get('monetary', 3200) }}" required></label>
             </div>
-            <button class="submit-button" type="submit">Tentukan segmen <span aria-hidden="true">→</span></button>
+            <button class="submit-button" type="submit">Assign segment <span aria-hidden="true">→</span></button>
           </form>
-          <aside class="result-column">{% if result and active_task == task.key %}<div class="result-panel result-{{ result.tone }}"><p class="eyebrow">HASIL SEGMENTASI</p><h3>{{ result.title }}</h3><div class="result-value result-word">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> RFM</div></div>{% else %}<div class="empty-result"><div class="empty-mark">◉</div><p class="eyebrow">OUTPUT</p><h3>Customer segment</h3><p>Masukkan recency, frequency, dan monetary.</p></div>{% endif %}<div class="metric-strip"><div><span>CUSTOMERS</span><strong>4,873 profiles</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div></aside>
+          <aside class="result-column">{% if result and active_task == task.key %}<div class="result-panel result-{{ result.tone }}"><p class="eyebrow">SEGMENTATION RESULT</p><h3>{{ result.title }}</h3><div class="result-value result-word">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> RFM</div></div>{% else %}<div class="empty-result"><div class="empty-mark">◉</div><p class="eyebrow">OUTPUT</p><h3>Customer segment</h3><p>Enter recency, frequency, and monetary values.</p></div>{% endif %}<div class="metric-strip"><div><span>CUSTOMERS</span><strong>4,873 profiles</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div></aside>
         </div>
 
         {% elif task.key == 'anomaly' %}
@@ -131,23 +131,46 @@
               <label>Quantity<input name="quantity" type="number" min="1" step="1" value="{{ form_values.get('quantity', 3) }}" required></label>
               <label>Shipping cost ($)<input name="shipping_cost" type="number" min="0" step="0.01" value="{{ form_values.get('shipping_cost', 30) }}" required></label>
             </div>
-            <button class="submit-button" type="submit">Periksa order line <span aria-hidden="true">→</span></button>
+            <button class="submit-button" type="submit">Inspect order line <span aria-hidden="true">→</span></button>
           </form>
-          <aside class="result-column">{% if result and active_task == task.key %}<div class="result-panel result-{{ result.tone }}"><p class="eyebrow">HASIL DETEKSI</p><h3>{{ result.title }}</h3><div class="result-value result-word">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> contamination 5%</div></div>{% else %}<div class="empty-result"><div class="empty-mark">⌁</div><p class="eyebrow">OUTPUT</p><h3>Anomaly screening</h3><p>Model menandai order line yang paling tidak biasa.</p></div>{% endif %}<div class="metric-strip"><div><span>FLAGGED IN TRAINING</span><strong>5% of lines</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div></aside>
+          <aside class="result-column">{% if result and active_task == task.key %}<div class="result-panel result-{{ result.tone }}"><p class="eyebrow">DETECTION RESULT</p><h3>{{ result.title }}</h3><div class="result-value result-word">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> contamination 5%</div></div>{% else %}<div class="empty-result"><div class="empty-mark">⌁</div><p class="eyebrow">OUTPUT</p><h3>Anomaly screening</h3><p>Flags the most unusual order lines for review.</p></div>{% endif %}<div class="metric-strip"><div><span>FLAGGED IN TRAINING</span><strong>5% of lines</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div></aside>
         </div>
 
         {% else %}
         <div class="content-grid compact-grid forecast-grid">
           <form class="work-form" method="post" action="{{ url_for('predict', task=task.key) }}">
             <div class="form-section-title"><span>01</span> Forecast horizon</div>
-            <div class="field-grid single-grid"><label>Jumlah bulan ke depan<input name="horizon" type="number" min="1" max="12" value="{{ form_values.get('horizon', 6) }}" required></label></div>
-            <button class="submit-button" type="submit">Buat forecast <span aria-hidden="true">→</span></button>
+            <div class="field-grid single-grid"><label>Months ahead<input name="horizon" type="number" min="1" max="12" value="{{ form_values.get('horizon', 6) }}" required></label></div>
+            <button class="submit-button" type="submit">Generate forecast <span aria-hidden="true">→</span></button>
           </form>
-          <aside class="result-column">
-            {% if result and active_task == task.key %}
-            <div class="result-panel result-good"><p class="eyebrow">TOTAL SALES TERPROYEKSI</p><h3>{{ result.title }}</h3><div class="result-value">{{ result.value }}</div><p class="result-detail">{{ result.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> forecast interval</div></div>
-            <div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>BULAN</th><th>FORECAST</th><th>95% INTERVAL</th></tr></thead><tbody>{% for row in result.rows %}<tr><td>{{ row.date }}</td><td>{{ row.sales }}</td><td>{{ row.lower }} – {{ row.upper }}</td></tr>{% endfor %}</tbody></table></div>
-            {% else %}<div class="empty-result"><div class="empty-mark">⌁</div><p class="eyebrow">OUTPUT</p><h3>Sales outlook</h3><p>Pilih horizon forecast 1–12 bulan.</p></div>{% endif %}
+          <aside class="result-column forecast-result-column">
+            {% set fc_data = result if (result and active_task == task.key) else default_forecast %}
+            {% if fc_data %}
+            <div class="result-panel result-good"><p class="eyebrow">TOTAL PROJECTED SALES</p><h3>{{ fc_data.title }}</h3><div class="result-value">{{ fc_data.value }}</div><p class="result-detail">{{ fc_data.detail }}</p><div class="result-model">{{ task.model }} <span>·</span> forecast interval</div></div>
+
+            <!-- FORECAST LINE CHART -->
+            <div class="forecast-chart-card">
+              <div class="forecast-chart-head">
+                <span class="forecast-chart-title">Forecast Sales Trajectory</span>
+                <div class="forecast-chart-legend">
+                  <span><i class="legend-dot hist-dot"></i>Historical</span>
+                  <span><i class="legend-dot fc-dot"></i>Forecast</span>
+                  <span><i class="legend-dot ci-dot"></i>95% Bound</span>
+                </div>
+              </div>
+              <div class="forecast-svg-wrap">
+                <svg id="forecast-line-chart" viewBox="0 0 600 240" role="img" aria-label="Forecast line chart"></svg>
+              </div>
+            </div>
+
+            <div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>MONTH</th><th>FORECAST</th><th>95% INTERVAL</th></tr></thead><tbody>{% for row in fc_data.rows %}<tr><td>{{ row.date }}</td><td>{{ row.sales }}</td><td>{{ row.lower }} – {{ row.upper }}</td></tr>{% endfor %}</tbody></table></div>
+            <script id="forecast-chart-data" type="application/json">
+              {
+                "history": {{ fc_data.history_points|tojson }},
+                "forecast": {{ fc_data.forecast_points|tojson }}
+              }
+            </script>
+            {% else %}<div class="empty-result"><div class="empty-mark">⌁</div><p class="eyebrow">OUTPUT</p><h3>Sales outlook</h3><p>Select a 1–12 month forecast horizon to view the projection line chart.</p></div>{% endif %}
             <div class="metric-strip"><div><span>HOLDOUT MAPE</span><strong>13.90%</strong></div><div><span>MODEL STATUS</span><strong><i class="status-dot"></i> Ready</strong></div></div>
           </aside>
         </div>
