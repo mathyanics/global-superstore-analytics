@@ -60,7 +60,7 @@ Interactive form-based inference on 6 production models:
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/your-username/global-superstore-analytics.git
+git clone https://github.com/mathyanics/global-superstore-analytics.git
 cd global-superstore-analytics
 python -m pip install -r requirements.txt
 ```
