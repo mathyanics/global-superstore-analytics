@@ -92,3 +92,23 @@ All 6 test suites verify:
 - Year, market, category, and segment filter slices
 - Advanced Analytics data integrity (Pareto shares, Lorenz points, discount bleed, geo matrix, cohort retention)
 - All 6 model prediction routes (including input validation and forecast line chart output)
+
+---
+
+## ☁️ Production Deployment (Render / Railway / Fly.io)
+
+This project includes `Dockerfile`, `.dockerignore`, `Procfile`, and `gunicorn` in `requirements.txt` for container/PaaS platforms that support full Python ML dependencies (`scikit-learn`, `xgboost`, `statsmodels`, `pandas`) and local SQLite:
+
+- **Railway**:
+  ```bash
+  npm i -g @railway/cli
+  railway login
+  railway init
+  railway up
+  ```
+- **Render**: Create a **Web Service** connected to your repository (uses `Dockerfile` or `pip install -r requirements.txt` + `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`).
+- **Fly.io**:
+  ```bash
+  fly launch
+  fly deploy
+  ```
