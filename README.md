@@ -106,7 +106,7 @@ This project includes `Dockerfile`, `.dockerignore`, `Procfile`, and `gunicorn` 
   railway init
   railway up
   ```
-- **Render**: Create a **Web Service** connected to your repository (uses `Dockerfile` or `pip install -r requirements.txt` + `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`).
+- **Render**: Create a **Web Service** connected to your repository (uses `Dockerfile` or `pip install -r requirements.txt` + `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`).
 - **Fly.io**:
   ```bash
   fly launch
